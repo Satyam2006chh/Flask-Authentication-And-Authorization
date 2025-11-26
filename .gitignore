@@ -1,0 +1,81 @@
+# ----------------------------
+# Python
+# ----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*$py.class
+
+# Byte-compiled / optimized / DLL files
+*.so
+
+# ----------------------------
+# Environment Files
+# ----------------------------
+env/
+venv/
+ENV/
+.venv/
+.ENV/
+
+# pipenv / poetry / conda
+Pipfile.lock
+poetry.lock
+conda-meta/
+
+# ----------------------------
+# Flask / Instance / Secrets
+# ----------------------------
+instance/
+*.env
+.env.*
+config.py
+secret_key.txt
+
+# ----------------------------
+# SQLite Database Files
+# ----------------------------
+*.db
+*.sqlite3
+*.sqlite
+*.db-shm
+*.db-wal
+
+# ----------------------------
+# Flask Cache / Sessions
+# ----------------------------
+.cache/
+*.log
+
+# ----------------------------
+# VS Code settings
+# ----------------------------
+.vscode/
+.settings/
+
+# ----------------------------
+# OS / System Files
+# ----------------------------
+.DS_Store
+Thumbs.db
+
+# ----------------------------
+# PyCharm / IDE
+# ----------------------------
+.idea/
+*.iml
+
+# ----------------------------
+# Static build (if using React/Vue inside project)
+# ----------------------------
+/build/
+/dist/
+node_modules/
+
+# ----------------------------
+# Uploaded files
+# ----------------------------
+uploads/
+media/

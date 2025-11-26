@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title_block %}Profile{% endblock %}
+
+{% block main_block %}
+
+<h2 class="text-center mb-3">Profile Details</h2>
+
+<div class="container bg-white shadow p-4 rounded" style="max-width: 700px;">
+
+    <p><strong>Name:</strong> {{ current_user.name }}</p>
+    <p><strong>Email:</strong> {{ current_user.email }}</p>
+    <p><strong>Mobile:</strong> {{ current_user.mobile }}</p>
+    <p><strong>Role:</strong> {{ current_user.role }}</p>
+
+    <hr>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+
+</div>
+
+{% endblock %}

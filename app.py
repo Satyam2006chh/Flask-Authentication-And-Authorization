@@ -4,7 +4,7 @@ from flask_bcrypt import Bcrypt
 from flask_login import login_required , logout_user , LoginManager , UserMixin , current_user
 
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = sqlite:///users.db
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///users.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db  = SQLAlchemy(app)
@@ -39,3 +39,73 @@ with app.app_context():
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+# now making the routes
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/register" , methods = ["GET","POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+        mobile = request.form.get("mobile")
+        role = request.form.get("role")
+        # now cheking thr basic things 
+        if password != confirm_password:
+            flash("Passwords does not match","danger")
+            return redirect(url_for('register'))
+        if User.query.filter_by(email = email).first():
+            flash("Email already exist inside the db","danger")
+            return redirect(url_for('register'))
+        new_user = User(name = name , email = email , mobile = mobile , role = role)
+        new_user.set_password(password)
+        db.session.add(new_user)
+        db.session.commit()
+        flash("Registration completed successfully","success")
+        return redirect(url_for('login'))
+    return render_template("register.html")
+
+# here is our login view
+@app.route("/login", methods = ["GET","POST"])
+def login():
+    if request.method == "POST":
+        role = request.form.get("role")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        userr = User.query.filter_by(email = email , role = role).first()
+
+        if userr and userr.check_password(password):
+            logout_user(userr)
+            flash("Login successfull","success")
+            return redirect(url_for('dashboard'))
+        else:
+            # means invalid credentials diye h
+            flash("Invalid credentials","danger")
+    return redirect(url_for("login"))
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    return render_template("dashboard.html")
+
+@app.route("/profile")
+@login_required
+def profile():
+    return render_template("profile.html")
+
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    flash("Logged out successfully!", "info")
+    return redirect(url_for("login"))
+
+
+if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+    app.run(debug=True)

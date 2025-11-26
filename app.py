@@ -1,11 +1,12 @@
 from flask import Flask , render_template , redirect , url_for , request , flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
-from flask_login import login_required , logout_user , LoginManager , UserMixin , current_user
+from flask_login import login_required , logout_user , LoginManager , UserMixin , current_user, login_user
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///users.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SECRET_KEY"] = "1234"
 
 db  = SQLAlchemy(app)
 # here above we r connecting the db to our flask app
@@ -69,22 +70,25 @@ def register():
     return render_template("register.html")
 
 # here is our login view
-@app.route("/login", methods = ["GET","POST"])
+@app.route("/login", methods=["GET","POST"])
 def login():
     if request.method == "POST":
         role = request.form.get("role")
         email = request.form.get("email")
         password = request.form.get("password")
-        userr = User.query.filter_by(email = email , role = role).first()
 
-        if userr and userr.check_password(password):
-            logout_user(userr)
-            flash("Login successfull","success")
-            return redirect(url_for('dashboard'))
+        user = User.query.filter_by(email=email, role=role).first()
+
+        if user and user.check_password(password):
+            login_user(user)
+            flash("Login successful!", "success")
+            return redirect(url_for("dashboard"))
         else:
-            # means invalid credentials diye h
-            flash("Invalid credentials","danger")
-    return redirect(url_for("login"))
+            flash("Invalid credentials", "danger")
+            return redirect(url_for("login"))  # only for wrong creds
+
+    return render_template("login.html")  # ← GET request DOES NOT REDIRECT
+
 
 @app.route("/dashboard")
 @login_required
